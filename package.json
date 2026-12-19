@@ -1,0 +1,23 @@
+{
+  "name": "playwright-api-automation",
+  "version": "1.0.0",
+  "description": "An enterprise-grade API test automation framework built with Playwright and TypeScript, featuring reusable API clients, authentication, environment configuration, test data management, reporting, and scalable testing practices.",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jemsnroy/Playwright-API-Automation.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/jemsnroy/Playwright-API-Automation/issues"
+  },
+  "homepage": "https://github.com/jemsnroy/Playwright-API-Automation#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12"
+  }
+}
