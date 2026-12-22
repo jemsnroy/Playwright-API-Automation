@@ -28,3 +28,6 @@ test("GET request for articles", async ({ request }) => {
   expect(responseJSON.articles.length).toBe(10);
   expect(responseJSON.articlesCount).toEqual(10);
 });
+
+
+// URL PATH PARAM HEADERS BODY
