@@ -73,16 +73,37 @@ test("POST request for login", async ({ request }) => {
   const idArtical = responseJSONArticle.articles[0].slug;
   console.log("Article Id:", idArtical);
 
+  // Let's update the content of newly updated article:
+  const responseArticleUpdate = await request.put(
+    `https://conduit-api.bondaracademy.com/api/articles/${idArtical}`,
+    {
+      data: {
+        article: {
+          title: "test02",
+          description: "playing with API request",
+          body: "It's all about API testing",
+          tagList: [],
+          slug: idArtical,
+        },
+      },
+      headers: {
+        Authorization: tokenAuth,
+      },
+    },
+  );
+  console.log("Status", responseArticleUpdate.status());
+  console.log("Response body:", await responseArticleUpdate.json());
+
   // Let's delete newly added article:
 
   const responseArticleDelete = await request.delete(
     `https://conduit-api.bondaracademy.com/api/articles/${idArtical}`,
     {
-      headers:{
-        Authorization: tokenAuth
-      }
-    }
+      headers: {
+        Authorization: tokenAuth,
+      },
+    },
   );
 
-  console.log("Status code:",responseArticleDelete.status());
+  console.log("Status code:", responseArticleDelete.status());
 });
