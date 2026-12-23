@@ -1,14 +1,19 @@
 import { test as base } from "@playwright/test";
 import { RequestHandler } from "../utils/requestHandler";
-
+import { CustomLogger } from "../utils/customLogger";
 
 export type TestOPtions = {
-    api: RequestHandler;
-}
+  api: RequestHandler;
+};
 
 export const test = base.extend<TestOPtions>({
-  api: async({request}, use) => {
-    const requestHandler = new RequestHandler(request,"https://conduit-api.bondaracademy.com/api");
+  api: async ({ request }, use) => {
+    const logger = new CustomLogger();
+    const requestHandler = new RequestHandler(
+      request,
+      "https://conduit-api.bondaracademy.com/api",
+      logger,
+    );
     await use(requestHandler);
   },
 });
