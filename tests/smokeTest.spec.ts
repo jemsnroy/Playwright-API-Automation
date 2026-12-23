@@ -28,7 +28,6 @@ test("GET request for tags", async ({ api }) => {
 
 test("GET reqeust for articles", async ({ api }) => {
   const res = await api
-    .url("https://conduit-api.bondaracademy.com/api")
     .path("/articles")
     .params({ limit: 10, offset: 0 })
     .getRequest(200);
