@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { CustomLogger } from "../utils/customLogger";
 
 test("GET request for tags", async ({ request }) => {
   const response = await request.get(
@@ -29,5 +30,15 @@ test("GET request for articles", async ({ request }) => {
   expect(responseJSON.articlesCount).toEqual(10);
 });
 
-
-// URL PATH PARAM HEADERS BODY
+test("logger test", ({}) => {
+  const logger = new CustomLogger();
+  logger.requestLogger(
+    "POST",
+    "https://WWW.demoTest.com",
+    { authentication: "Bearer token" },
+    { foo: "bar" },
+  );
+  logger.responseLogger(200, { foo: "bar" });
+  const logs = logger.getRecentLogs();
+  console.log(logs);
+});

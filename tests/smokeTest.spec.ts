@@ -23,7 +23,6 @@ test("GET request for tags", async ({ api }) => {
     // .url("https://conduit-api.bondaracademy.com/api")  // It will pick default URL because we didn't provide it explicitly.
     .path("/tags")
     .getRequest(200);
-  console.log("Response Body:", res);
 });
 
 test("GET reqeust for articles", async ({ api }) => {
@@ -61,14 +60,15 @@ test("CREATE and DELETE article", async ({ api }) => {
     .path(`/articles/${testID}`)
     .headers({ Authorization: authToken })
     .body({
-        article: {
-          title: "test01",
-          description: "playing with API request",
-          body: "It's all about API testing",
-          tagList: [],
-          slug: testID,
-        }
-    }).putRequest(200);
+      article: {
+        title: "test01",
+        description: "playing with API request",
+        body: "It's all about API testing",
+        tagList: [],
+        slug: testID,
+      },
+    })
+    .putRequest(200);
 
   // Updating the title changes the slug, so use the updated slug for subsequent requests.
   const updatedTestID = resArticleUpdate.article.slug;
