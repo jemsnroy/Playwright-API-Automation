@@ -1,5 +1,5 @@
 import { APIRequestContext, expect } from "@playwright/test";
-import { CustomLogger } from "../utils/customLogger";
+import { CustomLogger } from "./customLogger";
 
 export class RequestHandler {
   private _baseURL: string = "";
