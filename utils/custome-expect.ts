@@ -1,0 +1,73 @@
+import { expect as baseExpect } from "@playwright/test";
+import { CustomLogger } from "./customLogger";
+
+let customeLogger: CustomLogger;
+
+export const setCustomLogger = (logger: CustomLogger) => {
+  customeLogger = logger;
+};
+
+declare global {
+  namespace PlaywrightTest {
+    interface Matchers<R, T = unknown> {
+      shouldEqual(expected: T): R;
+      shouldBe(expected: T): R;
+    }
+  }
+}
+
+export const expect = baseExpect.extend({
+  shouldEqual(actualVal: any, expectedVal: any) {
+    let pass: boolean;
+    let logs: string = "";
+    try {
+      baseExpect(actualVal).toEqual(expectedVal);
+      pass = true;
+    } catch (e: any) {
+      pass = false;
+    }
+    logs = customeLogger?.getRecentLogs() ?? "";
+
+    const hint = this.isNot ? "not" : "";
+    const message =
+      this.utils.matcherHint("shouldEqual", undefined, undefined, {
+        isNot: this.isNot,
+      }) +
+      "\n\n" +
+      `Expected: ${hint} ${this.utils.printExpected(expectedVal)}\n` +
+      `Received: ${this.utils.printReceived(actualVal)}\n` +
+      `Recent API Activity: \n\n${logs}`;
+
+    return {
+      message: () => message,
+      pass,
+    };
+  },
+
+  shouldBe(actualVal: any, expectedVal: any) {
+    let pass: boolean;
+    let logs: string = "";
+    try {
+      baseExpect(actualVal).toEqual(expectedVal);
+      pass = true;
+    } catch (e: any) {
+      pass = false;
+    }
+    logs = customeLogger?.getRecentLogs() ?? "";
+
+    const hint = this.isNot ? "not" : "";
+    const message =
+      this.utils.matcherHint("shouldBe", undefined, undefined, {
+        isNot: this.isNot,
+      }) +
+      "\n\n" +
+      `Expected: ${hint} ${this.utils.printExpected(expectedVal)}\n` +
+      `Received: ${this.utils.printReceived(actualVal)}\n` +
+      `Recent API Activity: \n\n${logs}`;
+
+    return {
+      message: () => message,
+      pass,
+    };
+  },
+});
