@@ -1,4 +1,5 @@
 import { test } from "../utils/fixtures";
+import { expect } from "../utils/custome-expect";
 
 let authToken: string;
 
@@ -23,6 +24,8 @@ test("GET request for tags", async ({ api }) => {
     // .url("https://conduit-api.bondaracademy.com/api")  // It will pick default URL because we didn't provide it explicitly.
     .path("/tags")
     .getRequest(200);
+
+    expect(res.tags[0]).shouldBe("Test");
 });
 
 test("GET reqeust for articles", async ({ api }) => {
