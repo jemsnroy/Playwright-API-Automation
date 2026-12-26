@@ -1,7 +1,7 @@
 import { test as base } from "@playwright/test";
 import { RequestHandler } from "../utils/requestHandler";
 import { CustomLogger } from "../utils/customLogger";
-import {setCustomLogger} from "./custome-expect"
+import {setCustomLogger} from "./custom-expect"
 
 export type TestOPtions = {
   api: RequestHandler;

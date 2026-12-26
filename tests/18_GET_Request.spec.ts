@@ -1,5 +1,6 @@
-import { test, expect } from "@playwright/test";
+import { test } from "@playwright/test";
 import { CustomLogger } from "../utils/customLogger";
+import{expect} from "../utils/custom-expect"
 
 test("GET request for tags", async ({ request }) => {
   const response = await request.get(
@@ -22,7 +23,7 @@ test("GET request for articles", async ({ request }) => {
   );
   const statusCode: number = response.status();
   console.log("Response status code:", statusCode);
-  expect(statusCode).toEqual(200);
+  expect(statusCode).shouldEqual(200);
 
   const responseJSON = await response.json();
   console.log("Response body:", responseJSON);

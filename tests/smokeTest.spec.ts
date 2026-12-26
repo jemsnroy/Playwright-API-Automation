@@ -1,5 +1,5 @@
 import { test } from "../utils/fixtures";
-import { expect } from "../utils/custome-expect";
+import { expect } from "../utils/custom-expect";
 
 let authToken: string;
 
