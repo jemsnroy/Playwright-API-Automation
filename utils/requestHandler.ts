@@ -2,23 +2,27 @@ import { APIRequestContext, expect } from "@playwright/test";
 import { CustomLogger } from "./customLogger";
 
 export class RequestHandler {
-  private _baseURL: string = "";
+  private _baseURL: string | undefined = "";
   private _defaultURL: string = "";
-  private _path: string = "";
+  private _path: string | undefined = "";
   private _parameters: object = {};
   private _headers: Record<string, string> = {};
   private _payload: object = {};
   private _request: APIRequestContext;
   private _logger: CustomLogger;
+  private _defaultAuthToken: string;
+  private _clearAuthFlag: boolean = false;
 
   constructor(
     request: APIRequestContext,
     defaultURL: string,
     logger: CustomLogger,
+    authToken: string = "",
   ) {
     this._request = request;
     this._defaultURL = defaultURL;
     this._logger = logger;
+    this._defaultAuthToken = authToken;
   }
 
   url(url: string) {
@@ -46,11 +50,17 @@ export class RequestHandler {
     return this;
   }
 
+  clearAuth() {
+    this._clearAuthFlag = true;
+    return this;
+  }
+
   async getRequest(statusCode: number) {
+    this._logger.requestLogger("GET", this.getURL(), this.getHeaders());
     const res = await this._request.get(this.getURL(), {
-      headers: this._headers,
+      headers: this.getHeaders(),
     });
-    this._logger.requestLogger("GET", this.getURL(), this._headers);
+    this.cleanupFields();
     const actStatusCode: number = res.status();
     this._logger.responseLogger(actStatusCode, await res.json());
     this.statusCodeValidator("GET", statusCode, actStatusCode, this.getRequest);
@@ -58,17 +68,18 @@ export class RequestHandler {
   }
 
   async postRequest(statusCode: number) {
-    const res = await this._request.post(this.getURL(), {
-      data: this._payload,
-      headers: this._headers,
-    });
-
     this._logger.requestLogger(
       "POST",
       this.getURL(),
-      this._headers,
+      this.getHeaders(),
       this._payload,
     );
+    const res = await this._request.post(this.getURL(), {
+      data: this._payload,
+      headers: this.getHeaders(),
+    });
+
+    this.cleanupFields();
     const actStatusCode: number = res.status();
     this._logger.responseLogger(actStatusCode, await res.json());
     this.statusCodeValidator(
@@ -81,10 +92,11 @@ export class RequestHandler {
   }
 
   async deleteRequest(statusCode: number) {
+    this._logger.requestLogger("DELETE", this.getURL(), this.getHeaders());
     const res = await this._request.delete(this.getURL(), {
-      headers: this._headers,
+      headers: this.getHeaders(),
     });
-    this._logger.requestLogger("DELETE", this.getURL(), this._headers);
+    this.cleanupFields();
     const actStatusCode: number = res.status();
     this._logger.responseLogger(actStatusCode);
     this.statusCodeValidator(
@@ -96,16 +108,17 @@ export class RequestHandler {
   }
 
   async putRequest(statusCode: number) {
-    const res = await this._request.put(this.getURL(), {
-      data: this._payload,
-      headers: this._headers,
-    });
     this._logger.requestLogger(
       "PUT",
       this.getURL(),
-      this._headers,
+      this.getHeaders(),
       this._payload,
     );
+    const res = await this._request.put(this.getURL(), {
+      data: this._payload,
+      headers: this.getHeaders(),
+    });
+    this.cleanupFields();
     const actStatusCode: number = res.status();
     this._logger.responseLogger(actStatusCode, await res.json());
     this.statusCodeValidator("PUT", statusCode, actStatusCode, this.putRequest);
@@ -137,5 +150,23 @@ export class RequestHandler {
     } else {
       console.log(logs);
     }
+  }
+
+  private getHeaders() {
+    if (!this._clearAuthFlag) {
+      this._headers["Authorization"] =
+        this._headers["Authorization"] || this._defaultAuthToken;
+    }
+    return this._headers;
+  }
+
+  private cleanupFields() {
+    (((this._baseURL = undefined),
+    (this._headers = {}),
+    (this._parameters = {}),
+    (this._path = undefined),
+    (this._parameters = {}),
+    (this._payload = {})),
+      (this._clearAuthFlag = false));
   }
 }
