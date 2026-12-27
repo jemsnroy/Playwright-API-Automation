@@ -1,21 +1,41 @@
 import { test as base } from "@playwright/test";
 import { RequestHandler } from "../utils/requestHandler";
 import { CustomLogger } from "../utils/customLogger";
-import {setCustomLogger} from "./custom-expect"
+import { setCustomLogger } from "./custom-expect";
+import { config } from "../test.config";
+import { generateToken } from "../helpers/authToken.helper";
 
 export type TestOPtions = {
   api: RequestHandler;
+  config: typeof config;
 };
 
-export const test = base.extend<TestOPtions>({
-  api: async ({ request }, use) => {
+export type WorkerFixture = {
+  authToken: string;
+};
+
+export const test = base.extend<TestOPtions, WorkerFixture>({
+  authToken: [
+    async ({}, use) => {
+      const authToken = await generateToken(config.email, config.password);
+      await use(authToken);
+    },
+    { scope: "worker" },
+  ],
+
+  api: async ({ request, authToken }, use) => {
     const logger = new CustomLogger();
     setCustomLogger(logger);
     const requestHandler = new RequestHandler(
       request,
-      "https://conduit-api.bondaracademy.com/api",
+      config.baseURL,
       logger,
+      authToken,
     );
     await use(requestHandler);
+  },
+
+  config: async ({}, use) => {
+    await use(config);
   },
 });
