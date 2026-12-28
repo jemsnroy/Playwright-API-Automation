@@ -1,5 +1,6 @@
 import { expect as baseExpect } from "@playwright/test";
 import { CustomLogger } from "./customLogger";
+import { validateSchemas } from "./schema-validator";
 
 let customeLogger: CustomLogger;
 
@@ -12,11 +13,31 @@ declare global {
     interface Matchers<R, T = unknown> {
       shouldEqual(expected: T): R;
       shouldBe(expected: T): R;
+      shouldMatchSchema(dirname: string, fileName: string): Promise<R>;
     }
   }
 }
 
 export const expect = baseExpect.extend({
+  async shouldMatchSchema(recieved: any, dirname: string, fileName: string) {
+    let pass: boolean;
+    let logs: string = "";
+    let message: string = "";
+    try {
+      await validateSchemas(recieved, dirname, fileName);
+      pass = true;
+    } catch (e: any) {
+      pass = false;
+      logs = customeLogger?.getRecentLogs() ?? "";
+      message = `${e.message}\n\n` + `Recent API Activity: \n\n${logs}`;
+    }
+
+    return {
+      message: () => message,
+      pass,
+    };
+  },
+
   shouldEqual(actualVal: any, expectedVal: any) {
     let pass: boolean;
     let logs: string = "";

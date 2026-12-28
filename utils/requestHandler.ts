@@ -1,4 +1,4 @@
-import { APIRequestContext, expect } from "@playwright/test";
+import { APIRequestContext, expect, test } from "@playwright/test";
 import { CustomLogger } from "./customLogger";
 
 export class RequestHandler {
@@ -56,14 +56,22 @@ export class RequestHandler {
   }
 
   async getRequest(statusCode: number) {
-    this._logger.requestLogger("GET", this.getURL(), this.getHeaders());
-    const res = await this._request.get(this.getURL(), {
-      headers: this.getHeaders(),
+    let res: any;
+    await test.step(`GET : ${this.getURL()}`, async ({}) => {
+      this._logger.requestLogger("GET", this.getURL(), this.getHeaders());
+      res = await this._request.get(this.getURL(), {
+        headers: this.getHeaders(),
+      });
+      this.cleanupFields();
+      const actStatusCode: number = res.status();
+      this._logger.responseLogger(actStatusCode, await res.json());
+      this.statusCodeValidator(
+        "GET",
+        statusCode,
+        actStatusCode,
+        this.getRequest,
+      );
     });
-    this.cleanupFields();
-    const actStatusCode: number = res.status();
-    this._logger.responseLogger(actStatusCode, await res.json());
-    this.statusCodeValidator("GET", statusCode, actStatusCode, this.getRequest);
     return await res.json();
   }
 
