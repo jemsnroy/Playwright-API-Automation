@@ -18,6 +18,8 @@
   "homepage": "https://github.com/jemsnroy/Playwright-API-Automation#readme",
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "@types/node": "^26.6.12"
+    "@types/node": "^26.6.12",
+    "ajv": "^8.21.0",
+    "genson-js": "^0.0.8"
   }
 }

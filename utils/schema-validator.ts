@@ -1,0 +1,41 @@
+import fs from "fs/promises";
+import path from "path";
+import Ajv from "ajv";
+
+const PATH_SCHEMA_BASE = "./response-schemas";
+
+const ajv = new Ajv({ allErrors: true });
+export async function validateSchemas(
+  responseBody: object,
+  dirName: string,
+  fileName: string,
+) {
+  const schemaPath = path.join(
+    PATH_SCHEMA_BASE,
+    dirName,
+    `${fileName}-Schemas.json`,
+  );
+
+  const userSchema: any = await loadSchema(schemaPath);
+
+  const ajv = new Ajv({ allErrors: true });
+  const validate = ajv.compile(userSchema);
+  const valid = validate(responseBody);
+
+  if (!valid) {
+    throw new Error(
+      `Schema validation failed :: ${fileName}-Schemas.json:\n\n` +
+        `${JSON.stringify(validate.errors, null, 4)}\n\n` +
+        `Actual response body:\n${JSON.stringify(responseBody, null, 4)}`,
+    );
+  }
+}
+
+async function loadSchema(schemaPath: string) {
+  try {
+    const schemaContent = await fs.readFile(schemaPath, "utf-8");
+    return JSON.parse(schemaContent);
+  } catch (error: any) {
+    throw new Error(`FAILED TO LOAD AND READ SCHEMA ${error.message}`);
+  }
+}
