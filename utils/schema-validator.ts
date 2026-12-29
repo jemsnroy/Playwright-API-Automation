@@ -1,6 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import Ajv from "ajv";
+import { createSchema } from "genson-js";
 
 const PATH_SCHEMA_BASE = "./response-schemas";
 
@@ -9,12 +10,23 @@ export async function validateSchemas(
   responseBody: object,
   dirName: string,
   fileName: string,
+  createSchemaFlag: boolean = false,
 ) {
   const schemaPath = path.join(
     PATH_SCHEMA_BASE,
     dirName,
     `${fileName}-Schemas.json`,
   );
+
+  if (createSchemaFlag) {
+    try {
+      const generatedSchema = createSchema(responseBody);
+      await fs.mkdir(path.dirname(schemaPath), { recursive: true });
+      await fs.writeFile(schemaPath, JSON.stringify(generatedSchema, null, 4));
+    } catch (error: any) {
+      throw new Error(`Failed to create schema file: ${error.message}`);
+    }
+  }
 
   const userSchema: any = await loadSchema(schemaPath);
 

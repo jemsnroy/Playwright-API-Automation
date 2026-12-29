@@ -13,18 +13,18 @@ declare global {
     interface Matchers<R, T = unknown> {
       shouldEqual(expected: T): R;
       shouldBe(expected: T): R;
-      shouldMatchSchema(dirname: string, fileName: string): Promise<R>;
+      shouldMatchSchema(dirname: string, fileName: string,createSchemaFlag?:boolean): Promise<R>;
     }
   }
 }
 
 export const expect = baseExpect.extend({
-  async shouldMatchSchema(recieved: any, dirname: string, fileName: string) {
+  async shouldMatchSchema(recieved: any, dirname: string, fileName: string, createSchemaFlag:boolean=false) {
     let pass: boolean;
     let logs: string = "";
     let message: string = "";
     try {
-      await validateSchemas(recieved, dirname, fileName);
+      await validateSchemas(recieved, dirname, fileName,createSchemaFlag);
       pass = true;
     } catch (e: any) {
       pass = false;

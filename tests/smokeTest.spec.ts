@@ -28,7 +28,7 @@ test("GET request for tags", async ({ api }) => {
     // .url("https://conduit-api.bondaracademy.com/api")  // It will pick default URL because we didn't provide it explicitly.
     .path("/tags")
     .getRequest(200);
-  await expect(res).shouldMatchSchema("tags", "GET_Tags");
+  await expect(res).shouldMatchSchema("tags", "GET_Tags",true);
   expect(res.tags[0]).shouldBe("Test");
 });
 
