@@ -3,6 +3,7 @@ import { expect } from "../utils/custom-expect";
 import { config } from "../test.config";
 import { generateToken } from "../helpers/authToken.helper";
 import { validateSchemas } from "../utils/schema-validator";
+import { fakerEN } from '@faker-js/faker';
 
 let authToken: string;
 
@@ -52,13 +53,15 @@ test("CREATE and DELETE article", async ({ api }) => {
   /**
    *  CREATE AN ARTICLE:
    */
+
+  const title:string = fakerEN.lorem.sentence(5);
   const res = await api
     .path("/articles")
     .body({
       article: {
-        title: "test03",
+        title: title,
         description: "playing with API request",
-        body: "test03",
+        body: title,
         tagList: [],
       },
     })
