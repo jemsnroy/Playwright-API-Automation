@@ -13,18 +13,18 @@ declare global {
     interface Matchers<R, T = unknown> {
       shouldEqual(expected: T): R;
       shouldBe(expected: T): R;
-      shouldMatchSchema(dirname: string, fileName: string): Promise<R>;
+      shouldMatchSchema(dirname: string, fileName: string,createSchemaFlag?:boolean): Promise<R>;
     }
   }
 }
 
 export const expect = baseExpect.extend({
-  async shouldMatchSchema(recieved: any, dirname: string, fileName: string) {
+  async shouldMatchSchema(recieved: any, dirname: string, fileName: string, createSchemaFlag:boolean=false) {
     let pass: boolean;
     let logs: string = "";
     let message: string = "";
     try {
-      await validateSchemas(recieved, dirname, fileName);
+      await validateSchemas(recieved, dirname, fileName,createSchemaFlag);
       pass = true;
     } catch (e: any) {
       pass = false;
@@ -38,11 +38,11 @@ export const expect = baseExpect.extend({
     };
   },
 
-  shouldEqual(actualVal: any, expectedVal: any) {
+  shouldEqual(recieved: any, expected: any) {
     let pass: boolean;
     let logs: string = "";
     try {
-      baseExpect(actualVal).toEqual(expectedVal);
+      baseExpect(recieved).toEqual(expected);
       pass = true;
     } catch (e: any) {
       pass = false;
@@ -55,8 +55,8 @@ export const expect = baseExpect.extend({
         isNot: this.isNot,
       }) +
       "\n\n" +
-      `Expected: ${hint} ${this.utils.printExpected(expectedVal)}\n` +
-      `Received: ${this.utils.printReceived(actualVal)}\n` +
+      `Expected: ${hint} ${this.utils.printExpected(expected)}\n` +
+      `Received: ${this.utils.printReceived(recieved)}\n` +
       `Recent API Activity: \n\n${logs}`;
 
     return {
@@ -65,11 +65,11 @@ export const expect = baseExpect.extend({
     };
   },
 
-  shouldBe(actualVal: any, expectedVal: any) {
+  shouldBe(recieved: any, expected: any) {
     let pass: boolean;
     let logs: string = "";
     try {
-      baseExpect(actualVal).toEqual(expectedVal);
+      baseExpect(recieved).toEqual(expected);
       pass = true;
     } catch (e: any) {
       pass = false;
@@ -82,8 +82,8 @@ export const expect = baseExpect.extend({
         isNot: this.isNot,
       }) +
       "\n\n" +
-      `Expected: ${hint} ${this.utils.printExpected(expectedVal)}\n` +
-      `Received: ${this.utils.printReceived(actualVal)}\n` +
+      `Expected: ${hint} ${this.utils.printExpected(expected)}\n` +
+      `Received: ${this.utils.printReceived(recieved)}\n` +
       `Recent API Activity: \n\n${logs}`;
 
     return {
