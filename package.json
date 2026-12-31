@@ -3,7 +3,25 @@
   "version": "1.0.0",
   "description": "An enterprise-grade API test automation framework built with Playwright and TypeScript, featuring reusable API clients, authentication, environment configuration, test data management, reporting, and scalable testing practices.",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "playwright test",
+    "test:dev": "cross-env TEST_ENV=DEV playwright test",
+    "test:sit": "cross-env TEST_ENV=SIT playwright test",
+    "test:prod": "cross-env TEST_ENV=PROD playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression",
+    "report": "playwright show-report",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "allure:generate": "allure generate ./allure-results --clean -o ./allure-report",
+    "allure:open": "allure open ./allure-report",
+    "docker:build": "docker build -t playwright-api-automation .",
+    "docker:test": "docker compose run --rm tests",
+    "prepare": "husky"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/jemsnroy/Playwright-API-Automation.git"
@@ -16,11 +34,36 @@
     "url": "https://github.com/jemsnroy/Playwright-API-Automation/issues"
   },
   "homepage": "https://github.com/jemsnroy/Playwright-API-Automation#readme",
+  "lint-staged": {
+    "*.{ts,js}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@eslint/js": "^10.0.1",
     "@faker-js/faker": "^10.6.0",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "ajv": "^8.21.0",
-    "genson-js": "^0.0.8"
+    "allure-commandline": "^2.46.2",
+    "allure-playwright": "^3.17.0",
+    "cross-env": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "genson-js": "^0.0.8",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10"
   }
 }

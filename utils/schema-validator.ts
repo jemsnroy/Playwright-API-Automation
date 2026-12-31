@@ -12,11 +12,7 @@ export async function validateSchemas(
   fileName: string,
   createSchemaFlag: boolean = false,
 ) {
-  const schemaPath = path.join(
-    PATH_SCHEMA_BASE,
-    dirName,
-    `${fileName}-Schemas.json`,
-  );
+  const schemaPath = path.join(PATH_SCHEMA_BASE, dirName, `${fileName}-Schemas.json`);
 
   if (createSchemaFlag) {
     try {
