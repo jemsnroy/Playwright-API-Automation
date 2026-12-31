@@ -1,0 +1,65 @@
+pipeline {
+  agent any
+
+  tools {
+    nodejs 'NodeJS-LTS'
+  }
+
+  parameters {
+    choice(name: 'TEST_ENV', choices: ['DEV', 'SIT', 'PROD'], description: 'Environment to test')
+  }
+
+  environment {
+    TEST_ENV = "${params.TEST_ENV}"
+  }
+
+  stages {
+    stage('Install') {
+      steps { sh 'npm ci' }
+    }
+
+    stage('Lint & Typecheck') {
+      steps {
+        sh 'npm run lint'
+        sh 'npm run typecheck'
+      }
+    }
+
+    stage('Install Browsers') {
+      steps { sh 'npx playwright install --with-deps chromium' }
+    }
+
+    stage('Run Tests') {
+      steps {
+        withCredentials([
+          string(credentialsId: "${params.TEST_ENV}_BASE_URL", variable: 'BASE_URL'),
+          string(credentialsId: "${params.TEST_ENV}_EMAIL", variable: 'EMAIL'),
+          string(credentialsId: "${params.TEST_ENV}_PASSWORD", variable: 'PASSWORD')
+        ]) {
+          sh """
+            export ${params.TEST_ENV}_BASE_URL="\$BASE_URL"
+            export ${params.TEST_ENV}_EMAIL="\$EMAIL"
+            export ${params.TEST_ENV}_PASSWORD="\$PASSWORD"
+            npx playwright test
+          """
+        }
+      }
+    }
+
+    stage('Generate Allure Report') {
+      steps { sh 'npm run allure:generate' }
+    }
+  }
+
+  post {
+    always {
+      publishHTML(target: [
+        reportDir: 'playwright-report',
+        reportFiles: 'index.html',
+        reportName: 'Playwright HTML Report'
+      ])
+      allure includeProperties: false, results: [[path: 'allure-results']]
+      archiveArtifacts artifacts: 'playwright-report/**, allure-report/**', allowEmptyArchive: true
+    }
+  }
+}
