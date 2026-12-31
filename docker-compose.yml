@@ -1,0 +1,15 @@
+version: "3.8"
+
+services:
+  tests:
+    build: .
+    image: playwright-api-automation
+    env_file:
+      - .env
+    environment:
+      - CI=true
+    volumes:
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results
+      - ./allure-results:/app/allure-results
+    command: ["npx", "playwright", "test"]

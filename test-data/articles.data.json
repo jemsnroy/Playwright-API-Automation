@@ -1,0 +1,19 @@
+{
+  "validArticles": [
+    {
+      "title": "API Testing 101",
+      "description": "Intro to API testing",
+      "body": "Covers the basics of API test automation."
+    },
+    {
+      "title": "Playwright Deep Dive",
+      "description": "Advanced Playwright usage",
+      "body": "Explores fixtures, tracing and parallelism."
+    },
+    {
+      "title": "Schema Validation Guide",
+      "description": "Validating API contracts",
+      "body": "Explains JSON Schema validation with Ajv."
+    }
+  ]
+}
