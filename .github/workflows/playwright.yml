@@ -4,6 +4,14 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment to run against"
+        required: true
+        default: "DEV"
+        type: choice
+        options: [DEV, SIT, PROD]
 jobs:
   lint-and-typecheck:
     runs-on: ubuntu-latest
