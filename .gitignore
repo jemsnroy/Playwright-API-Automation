@@ -6,3 +6,12 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Environment variables / secrets
+.env
+.env.*
+!.env.example
+
+# Allure
+/allure-results/
+/allure-report/

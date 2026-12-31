@@ -65,23 +65,13 @@ export class RequestHandler {
       this.cleanupFields();
       const actStatusCode: number = res.status();
       this._logger.responseLogger(actStatusCode, await res.json());
-      this.statusCodeValidator(
-        "GET",
-        statusCode,
-        actStatusCode,
-        this.getRequest,
-      );
+      this.statusCodeValidator("GET", statusCode, actStatusCode, this.getRequest);
     });
     return await res.json();
   }
 
   async postRequest(statusCode: number) {
-    this._logger.requestLogger(
-      "POST",
-      this.getURL(),
-      this.getHeaders(),
-      this._payload,
-    );
+    this._logger.requestLogger("POST", this.getURL(), this.getHeaders(), this._payload);
     const res = await this._request.post(this.getURL(), {
       data: this._payload,
       headers: this.getHeaders(),
@@ -90,12 +80,7 @@ export class RequestHandler {
     this.cleanupFields();
     const actStatusCode: number = res.status();
     this._logger.responseLogger(actStatusCode, await res.json());
-    this.statusCodeValidator(
-      "POST",
-      statusCode,
-      actStatusCode,
-      this.postRequest,
-    );
+    this.statusCodeValidator("POST", statusCode, actStatusCode, this.postRequest);
     return await res.json();
   }
 
@@ -107,21 +92,11 @@ export class RequestHandler {
     this.cleanupFields();
     const actStatusCode: number = res.status();
     this._logger.responseLogger(actStatusCode);
-    this.statusCodeValidator(
-      "DELETE",
-      statusCode,
-      actStatusCode,
-      this.deleteRequest,
-    );
+    this.statusCodeValidator("DELETE", statusCode, actStatusCode, this.deleteRequest);
   }
 
   async putRequest(statusCode: number) {
-    this._logger.requestLogger(
-      "PUT",
-      this.getURL(),
-      this.getHeaders(),
-      this._payload,
-    );
+    this._logger.requestLogger("PUT", this.getURL(), this.getHeaders(), this._payload);
     const res = await this._request.put(this.getURL(), {
       data: this._payload,
       headers: this.getHeaders(),
@@ -162,8 +137,7 @@ export class RequestHandler {
 
   private getHeaders() {
     if (!this._clearAuthFlag) {
-      this._headers["Authorization"] =
-        this._headers["Authorization"] || this._defaultAuthToken;
+      this._headers["Authorization"] = this._headers["Authorization"] || this._defaultAuthToken;
     }
     return this._headers;
   }
