@@ -1,4 +1,4 @@
-import { APIRequestContext, expect, test } from "@playwright/test";
+import { APIRequestContext, test } from "@playwright/test";
 import { CustomLogger } from "./customLogger";
 
 export class RequestHandler {

@@ -5,7 +5,6 @@ import { createSchema } from "genson-js";
 
 const PATH_SCHEMA_BASE = "./response-schemas";
 
-const ajv = new Ajv({ allErrors: true });
 export async function validateSchemas(
   responseBody: object,
   dirName: string,
